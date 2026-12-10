@@ -4,6 +4,12 @@
   var CONTAINER_ID = 'brainwave-bg';
   var USE_ANAVA_THEME = true;
 
+  function getViewportTier(w) {
+    if (w < 768) return 'mobile';
+    if (w < 1200) return 'tablet';
+    return 'desktop';
+  }
+
   function initWave() {
     var container = document.getElementById(CONTAINER_ID);
 
@@ -37,11 +43,20 @@
     var width = 0;
     var height = 0;
     var dpr = 1;
+    var currentTier = getViewportTier(window.innerWidth || container.clientWidth || 1200);
     var mouse = { x: 0, y: 0, smoothX: 0, smoothY: 0 };
     var zones = {
       headline: null,
       subheadline: null,
-      safeBottomY: 420
+      safeBottomY: 420,
+      mobileTopEdgeY: 0.24,
+      mobileBottomEdgeY: 0.38
+    };
+
+    var TIER_SETTINGS = {
+      desktop: { sizeBoost: 1.0, alphaBoost: 1.0, segScale: 1.0 },
+      tablet:  { sizeBoost: 1.15, alphaBoost: 1.15, segScale: 1.0 },
+      mobile:  { sizeBoost: 1.0, alphaBoost: 1.0, segScale: 0.75 }
     };
 
     var palette = USE_ANAVA_THEME
@@ -65,6 +80,9 @@
           fillC: 'rgba(99, 179, 255, 0.06)',
           sheenColor: '#99E6FF'
         };
+
+    var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var isVisible = true;
 
     function getTextBounds(el) {
       if (!el) return null;
@@ -115,18 +133,20 @@
       var containerBounds = container.getBoundingClientRect();
       if (!containerBounds.width || !containerBounds.height) return;
 
-      zones.headline = measureZone(
-        container.parentElement.querySelector('.hero__headline'),
-        containerBounds,
-        24,
-        18
-      );
-      zones.subheadline = measureZone(
-        container.parentElement.querySelector('.hero__subheadline'),
-        containerBounds,
-        28,
-        18
-      );
+      var headlineEl = container.parentElement.querySelector('.hero__headline');
+      var subEl = container.parentElement.querySelector('.hero__subheadline');
+
+      zones.headline = measureZone(headlineEl, containerBounds, 24, 18);
+      zones.subheadline = measureZone(subEl, containerBounds, 28, 18);
+
+      if (headlineEl) {
+        var hRect = headlineEl.getBoundingClientRect();
+        zones.mobileTopEdgeY = Math.max(0.08, (hRect.bottom - containerBounds.top) / containerBounds.height);
+      }
+      if (subEl) {
+        var sRect = subEl.getBoundingClientRect();
+        zones.mobileBottomEdgeY = Math.max(zones.mobileTopEdgeY + 0.04, Math.min(0.85, (sRect.top - containerBounds.top) / containerBounds.height));
+      }
 
       var actionsEl = container.parentElement.querySelector('.hero__actions');
       zones.safeBottomY = height * 0.72;
@@ -140,6 +160,7 @@
       width = container.clientWidth || window.innerWidth;
       height = container.clientHeight || 550;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
+      currentTier = getViewportTier(window.innerWidth || width);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -197,15 +218,19 @@
       ctx.fillStyle = edgeGrad;
       ctx.fillRect(0, 0, width, height);
 
-      eraseEllipticalZone(zones.headline, 0.88);
-      eraseEllipticalZone(zones.subheadline, 0.90);
+      if (currentTier === 'mobile') {
+        // Keep full wave unclipped between headline and supporting paragraph
+      } else {
+        eraseEllipticalZone(zones.headline, 0.88);
+        eraseEllipticalZone(zones.subheadline, 0.90);
 
-      var guardTop = Math.max(0, zones.safeBottomY - 26);
-      var bottomGrad = ctx.createLinearGradient(0, guardTop, 0, zones.safeBottomY + 12);
-      bottomGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      bottomGrad.addColorStop(1, 'rgba(0, 0, 0, 1)');
-      ctx.fillStyle = bottomGrad;
-      ctx.fillRect(0, guardTop, width, height - guardTop);
+        var guardTop = Math.max(0, zones.safeBottomY - 26);
+        var bottomGrad = ctx.createLinearGradient(0, guardTop, 0, zones.safeBottomY + 12);
+        bottomGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        bottomGrad.addColorStop(1, 'rgba(0, 0, 0, 1)');
+        ctx.fillStyle = bottomGrad;
+        ctx.fillRect(0, guardTop, width, height - guardTop);
+      }
 
       ctx.restore();
     }
@@ -286,10 +311,29 @@
       mouse.smoothX += (mouse.x - mouse.smoothX) * 0.04;
       mouse.smoothY += (mouse.y - mouse.smoothY) * 0.04;
 
+      var tierCfg = TIER_SETTINGS[currentTier] || TIER_SETTINGS.desktop;
+      var sizeBoost = tierCfg.sizeBoost;
+      var alphaBoost = tierCfg.alphaBoost;
+
       var safeHeight = Math.max(220, zones.safeBottomY);
-      var centerY = Math.min(height * 0.42, safeHeight - 74) + mouse.smoothY * 7;
-      var ampBase = Math.min(Math.max(height * 0.105, 34), Math.min(70, (safeHeight - 36) * 0.44));
-      var segments = Math.max(100, Math.min(180, Math.round(width / 8)));
+      var centerY;
+      var ampBase;
+
+      if (currentTier === 'mobile') {
+        var gapPx = Math.max(40, (zones.mobileBottomEdgeY - zones.mobileTopEdgeY) * height);
+        centerY = ((zones.mobileTopEdgeY + zones.mobileBottomEdgeY) * 0.5) * height + mouse.smoothY * 2.5;
+        ampBase = Math.min(Math.max(gapPx * 0.36, 20), 34);
+      } else if (currentTier === 'tablet') {
+        centerY = Math.min(height * 0.44, safeHeight - 78) + mouse.smoothY * 7;
+        ampBase = Math.min(Math.max(height * 0.115, 42), Math.min(86, (safeHeight - 36) * 0.46));
+      } else {
+        // Desktop (1200px+) — untouched
+        centerY = Math.min(height * 0.42, safeHeight - 74) + mouse.smoothY * 7;
+        ampBase = Math.min(Math.max(height * 0.105, 34), Math.min(70, (safeHeight - 36) * 0.44));
+      }
+
+      var baseSegments = Math.max(100, Math.min(180, Math.round(width / 8)));
+      var segments = Math.max(56, Math.round(baseSegments * tierCfg.segScale));
       var t = elapsed + mouse.smoothX * 0.4;
 
       var countA = 14;
@@ -329,18 +373,19 @@
         pathsC.push(ptsC);
       }
 
-      // Translucent silk ribbon washes beneath the strands
+      ctx.save();
+      ctx.globalAlpha = Math.min(1.0, alphaBoost);
       fillSilkRibbon(pathsC[0], pathsC[countC - 1], palette.fillC);
       fillSilkRibbon(pathsB[0], pathsB[countB - 1], palette.fillB);
       fillSilkRibbon(pathsA[0], pathsA[countA - 1], palette.fillA);
       fillSilkRibbon(pathsA[4], pathsA[9], palette.fillACore);
+      ctx.restore();
 
       var gradC = buildHorizontalGradient(palette.choirC, elapsed, false);
       var gradB = buildHorizontalGradient(palette.choirB, elapsed, false);
       var gradA = buildHorizontalGradient(palette.choirA, elapsed, false);
       var sheenGrad = buildHorizontalGradient(palette.choirA, elapsed, true);
 
-      // Draw Tertiary Choir (Seafoam-Slate / Pewter-Cyan / Pearl-Lilac)
       for (var sc = 0; sc < countC; sc++) {
         var rcNorm = sc / (countC - 1);
         var focusC = 1.0 - Math.abs(rcNorm - 0.5) * 2.0;
@@ -350,14 +395,13 @@
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.strokeStyle = gradC;
-        ctx.lineWidth = isHeroC ? 1.35 : 0.65 + focusC * 0.48;
-        ctx.globalAlpha = isHeroC ? 0.46 : 0.14 + focusC * 0.22;
+        ctx.lineWidth = (isHeroC ? 1.35 : 0.65 + focusC * 0.48) * sizeBoost;
+        ctx.globalAlpha = Math.min(0.95, (isHeroC ? 0.46 : 0.14 + focusC * 0.22) * alphaBoost);
         traceSmoothCurve(pathsC[sc]);
         ctx.stroke();
         ctx.restore();
       }
 
-      // Draw Secondary Choir (Twilight Indigo / Periwinkle / Dusty Mauve)
       for (var sb = 0; sb < countB; sb++) {
         var qbNorm = sb / (countB - 1);
         var focusB = 1.0 - Math.abs(qbNorm - 0.5) * 2.0;
@@ -367,14 +411,13 @@
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.strokeStyle = gradB;
-        ctx.lineWidth = isHeroB ? 1.65 : 0.72 + focusB * 0.58;
-        ctx.globalAlpha = isHeroB ? 0.58 : 0.16 + focusB * 0.28;
+        ctx.lineWidth = (isHeroB ? 1.65 : 0.72 + focusB * 0.58) * sizeBoost;
+        ctx.globalAlpha = Math.min(0.95, (isHeroB ? 0.58 : 0.16 + focusB * 0.28) * alphaBoost);
         traceSmoothCurve(pathsB[sb]);
         ctx.stroke();
         ctx.restore();
       }
 
-      // Draw Primary Choir (Slate-Teal / Mineral Cerulean / Sky Sheen)
       for (var sa = 0; sa < countA; sa++) {
         var paNorm = sa / (countA - 1);
         var focusA = 1.0 - Math.abs(paNorm - 0.5) * 2.0;
@@ -386,14 +429,14 @@
         ctx.strokeStyle = isHeroA ? sheenGrad : gradA;
 
         if (isHeroA) {
-          ctx.globalAlpha = 0.18;
-          ctx.lineWidth = 4.2;
+          ctx.globalAlpha = Math.min(0.95, 0.18 * alphaBoost);
+          ctx.lineWidth = 4.2 * sizeBoost;
           traceSmoothCurve(pathsA[sa]);
           ctx.stroke();
         }
 
-        ctx.globalAlpha = sa === 6 ? 0.78 : sa === 7 ? 0.64 : 0.18 + focusA * 0.36;
-        ctx.lineWidth = sa === 6 ? 1.95 : sa === 7 ? 1.55 : 0.75 + focusA * 0.75;
+        ctx.globalAlpha = Math.min(0.95, (sa === 6 ? 0.78 : sa === 7 ? 0.64 : 0.18 + focusA * 0.36) * alphaBoost);
+        ctx.lineWidth = (sa === 6 ? 1.95 : sa === 7 ? 1.55 : 0.75 + focusA * 0.75) * sizeBoost;
         if (!isHeroA) traceSmoothCurve(pathsA[sa]);
         ctx.stroke();
         ctx.restore();
@@ -401,8 +444,6 @@
 
       applySpatialMasks();
     }
-
-    var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (!prefersReducedMotion) {
       window.addEventListener('mousemove', function (e) {
@@ -428,7 +469,6 @@
 
     var lastTime = performance.now();
     var elapsed = 0;
-    var isVisible = true;
     var rafId = null;
 
     function animate(now) {
