@@ -14,7 +14,11 @@
       "scripts/**",
       "forms/**",
       "prompts/**",
-      "qr/**"
+      "qr/**",
+      "Signature Banners/**",
+      "Signature Banners.zip",
+      "*.csv",
+      "*.log"
     ],
     "redirects": [
       {
@@ -55,9 +59,31 @@
       {
         "source": "/summit",
         "destination": "/summit.html"
+      },
+      {
+        "source": "/signatures",
+        "destination": "/signatures.html"
       }
     ],
     "headers": [
+      {
+        "source": "/signatures{,.html}",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          }
+        ]
+      },
+      {
+        "source": "/assets/signatures/**",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
+          }
+        ]
+      },
       {
         "source": "/summit{,.html}",
         "headers": [
