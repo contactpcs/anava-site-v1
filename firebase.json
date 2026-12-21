@@ -41,6 +41,16 @@
         "source": "/summit/",
         "destination": "/summit",
         "type": 301
+      },
+      {
+        "source": "/delete-account/",
+        "destination": "/delete-account",
+        "type": 301
+      },
+      {
+        "source": "/privacy-policy/",
+        "destination": "/privacy-policy",
+        "type": 301
       }
     ],
     "rewrites": [
@@ -55,6 +65,18 @@
       {
         "source": "/summit",
         "destination": "/summit.html"
+      },
+      {
+        "source": "/delete-account",
+        "destination": "/delete-account.html"
+      },
+      {
+        "source": "/privacy-policy",
+        "destination": "/privacy-policy.html"
+      },
+      {
+        "source": "/account-deletion",
+        "destination": "/delete-account.html"
       }
     ],
     "headers": [
