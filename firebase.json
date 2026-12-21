@@ -14,7 +14,9 @@
       "scripts/**",
       "forms/**",
       "prompts/**",
-      "qr/**"
+      "qr/**",
+      "*.md",
+      "REVIEW_NOTES_*.md"
     ],
     "redirects": [
       {
