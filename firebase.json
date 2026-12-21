@@ -16,7 +16,8 @@
       "prompts/**",
       "qr/**",
       "*.md",
-      "REVIEW_NOTES_*.md"
+      "REVIEW_NOTES_*.md",
+      "review-send/**"
     ],
     "redirects": [
       {

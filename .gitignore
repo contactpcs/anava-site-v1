@@ -74,3 +74,4 @@ node_modules/
 
 # Large hero source image — optimised derivatives are committed instead
 assets/images/background-for-hero.jpg
+review-send/
