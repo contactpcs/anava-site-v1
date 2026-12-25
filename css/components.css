@@ -59,9 +59,10 @@
 }
 
 .nav--scrolled .nav__cta:hover {
-  background-color: var(--clay);
-  border-color: var(--clay);
+  background-color: #3f3f3f;
+  border-color: #3f3f3f;
   color: var(--white);
+  transform: translateY(-1px);
 }
 
 .nav--scrolled .nav__toggle-line {
@@ -143,14 +144,16 @@
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
   cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), transform var(--transition-base);
+  border-radius: 999px;
   display: inline-block;
 }
 
 .nav__cta:hover {
-  background-color: var(--clay);
-  border-color: var(--clay);
+  background-color: #3f3f3f;
+  border-color: #3f3f3f;
   color: var(--white);
+  transform: translateY(-1px);
 }
 
 /* Portal login — quiet text link beside the CTA */
@@ -184,7 +187,7 @@
   padding: 10px 12px;
   background: rgba(45, 45, 45, 0.08);
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   z-index: 10;
   transition: background var(--transition-base);
 }
@@ -280,7 +283,7 @@
   transition: all var(--transition-base);
   white-space: nowrap;
   text-decoration: none;
-  border-radius: 0;
+  border-radius: 999px;
   padding: var(--space-4) var(--space-8);
 }
 
@@ -525,7 +528,7 @@
   padding: var(--space-5) var(--space-6);
   border: 1px solid var(--color-border);
   border-radius: 16px;
-  background-color: rgba(255, 255, 255, 0.86);
+  background-color: rgba(255, 255, 255, 0.76);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 14px 36px rgba(21, 41, 32, 0.10);
@@ -848,6 +851,7 @@
 .cofounder-card {
   background: var(--white);
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   padding: var(--space-8);
   display: flex;
   align-items: flex-start;
@@ -964,6 +968,7 @@
 .condition-card {
   background-color: var(--bone);
   border: 1px solid var(--color-border);
+  border-radius: 10px;
   padding: var(--space-8);
   cursor: pointer;
   transition: all var(--transition-base);
@@ -1073,6 +1078,7 @@
   background-color: var(--bone);
   border: 1px solid var(--color-border);
   border-bottom: 2px solid var(--brass);
+  border-radius: 10px;
   transition: background-color var(--transition-base), transform var(--transition-base), box-shadow var(--transition-base);
 }
 
@@ -1109,6 +1115,7 @@
   color: var(--deep-pine);
   background-color: var(--bone);
   border: 1px solid var(--color-border);
+  border-radius: 8px;
   padding: var(--space-3) var(--space-6);
   transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base);
 }
@@ -1269,6 +1276,7 @@
 .treatment-card {
   background-color: var(--white);
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   transition: transform var(--transition-base), box-shadow var(--transition-base);
   min-width: 0;
@@ -1312,6 +1320,7 @@
   color: var(--brass);
   padding: 3px var(--space-3);
   border: 1px solid rgba(185,138,62,0.3);
+  border-radius: var(--radius-md);
   background-color: rgba(185,138,62,0.08);
 }
 
@@ -1571,6 +1580,7 @@
   align-items: flex-start;
   background-color: rgba(244,241,234,0.03);
   border: 1px solid rgba(244,241,234,0.06);
+  border-radius: 10px;
   padding: var(--space-6) var(--space-8);
 }
 
@@ -1614,6 +1624,7 @@
   background-color: var(--white);
   padding: var(--space-8);
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   transition: transform var(--transition-base), box-shadow var(--transition-base);
   position: relative;
 }
@@ -1729,6 +1740,7 @@
 
 .clinic-card {
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   transition: transform var(--transition-base), box-shadow var(--transition-base);
   min-width: 0;
@@ -1768,6 +1780,7 @@
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
   padding: 3px var(--space-3);
+  border-radius: var(--radius-md);
 }
 
 /* Expand indicator — hidden on desktop, shown via responsive.css on mobile */
@@ -1896,6 +1909,7 @@
 .faq-item {
   background-color: var(--white);
   border: 1px solid var(--color-border);
+  border-radius: 10px;
   overflow: hidden;
 }
 
@@ -2290,7 +2304,7 @@
   font-size: var(--text-base);
   color: var(--graphite);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-  border-radius: 0;
+  border-radius: 8px;
   -webkit-appearance: none;
   appearance: none;
 }
@@ -2572,6 +2586,10 @@
   gap: var(--space-5);
 }
 
+.pf-row__visual:has(.pf-float--bl) .pf-screen__body {
+  padding-bottom: var(--space-10);
+}
+
 /* Shared skeleton primitives */
 
 .pf-line {
@@ -2633,7 +2651,7 @@
   color: var(--deep-pine);
   background: var(--bone);
   border-radius: 999px;
-  padding: var(--space-3) var(--space-5);
+  padding: 8px var(--space-4);
   box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.5);
   white-space: nowrap;
   max-width: 85%;
@@ -2641,8 +2659,8 @@
   text-overflow: ellipsis;
 }
 
-.pf-float--tr { top: calc(var(--space-5) * -1); right: var(--space-8); }
-.pf-float--bl { bottom: calc(var(--space-5) * -1); left: var(--space-8); }
+.pf-float--tr { top: -22px; right: var(--space-8); }
+.pf-float--bl { bottom: -24px; left: var(--space-8); }
 
 /* Row 1 — dashboard */
 
@@ -3014,6 +3032,7 @@
   background: var(--white);
   border: 1px solid var(--color-border);
   border-top: 2px solid var(--deep-pine);
+  border-radius: var(--radius-lg);
   padding: var(--space-5);
   min-width: 0;
 }
@@ -3102,6 +3121,7 @@
   gap: var(--space-6);
   background: var(--bone);
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   padding: var(--space-6);
 }
 
@@ -3163,6 +3183,7 @@
   display: flex;
   flex-direction: column;
   border: 1px solid rgba(244, 241, 234, 0.06);
+  border-radius: var(--radius-lg);
   padding: var(--space-8);
   background-color: rgba(244, 241, 234, 0.03);
   transition: border-color var(--transition-base), background-color var(--transition-base);
@@ -3800,4 +3821,13 @@
 
 .quiz__restart:hover {
   color: var(--deep-pine);
+}
+
+#eeg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
 }

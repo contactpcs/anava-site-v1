@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -27,9 +27,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/styles.css?v=2220ceaa">
-  <link rel="stylesheet" href="css/components.css?v=89c07909">
-  <link rel="stylesheet" href="css/responsive.css?v=b5ddd52d">
+  <link rel="stylesheet" href="css/styles.css?v=2d04b7b7">
+  <link rel="stylesheet" href="css/components.css?v=ab7acacb">
+  <link rel="stylesheet" href="css/responsive.css?v=b21e2efe">
 
   <!-- Favicon placeholder -->
   <link rel="icon" type="image/png" href="assets/images/logo.png">
@@ -120,11 +120,13 @@
 
   <main id="main">
 
+    <div class="hero-stage">
+
         <!-- ====================================================================
           HERO — Light split layout: copy left, clinical visual right
         ===================================================================== -->
     <section class="hero" aria-label="Hero — ANAVA Clinics">
-
+      <canvas id="eeg-canvas" aria-hidden="true"></canvas>
       <div class="hero__glow" aria-hidden="true"></div>
 
       <div class="container hero__inner">
@@ -293,6 +295,8 @@
 
       </div>
     </section>
+
+    </div>
 
     <!-- ====================================================================
          HOW IT WORKS
@@ -1645,6 +1649,7 @@
     </div>
   </div>
 
-  <script src="js/scripts.js?v=bf6295ce"></script>
+  <script src="js/scripts.js?v=b5335266"></script>
+  <script src="js/brainwave.js?v=4702b96e"></script>
 </body>
 </html>

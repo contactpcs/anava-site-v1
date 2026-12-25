@@ -12,6 +12,35 @@
   -------------------------------------------------------------------------- */
 
   var nav = document.querySelector('.nav');
+  var footerEl = document.querySelector('.footer');
+  var inPageCtaTargets = Array.prototype.slice.call(
+    document.querySelectorAll(
+      'main .hero__actions .btn--pine, ' +
+      'main .clinic-card__actions a[href^="contact"].btn, ' +
+      'main .final-cta__actions a[href^="contact"].btn, ' +
+      'main .corporate__cta a[href^="contact"].btn, ' +
+      'main #pune a[href^="contact"].btn, ' +
+      'main #contact-form, ' +
+      'main section:last-of-type a[href^="contact"].btn--primary'
+    )
+  );
+
+  function hasVisibleInPageCta(topBound, bottomBound) {
+    return inPageCtaTargets.some(function (el) {
+      var r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && r.bottom > topBound && r.top < bottomBound;
+    });
+  }
+
+  function isTabletOrTouchViewport() {
+    var w = window.innerWidth;
+    if (w <= 1399) return true;
+    return !!(
+      w <= 1500 &&
+      window.matchMedia &&
+      window.matchMedia('(hover: none) and (pointer: coarse)').matches
+    );
+  }
 
   function updateNavState() {
     if (!nav) return;
@@ -25,9 +54,43 @@
       nav.classList.remove('nav--scrolled');
       nav.classList.add('nav--transparent');
     }
+
+    var tabletOrTouch = isTabletOrTouchViewport();
+
+    /* Mobile, Tablet & Rotated iPad: once the dark footer enters the top region
+       of the screen, hide the duplicate top ANAVA logo (and dissolve the cream
+       bar on <= 1366px into a floating menu button). */
+    if (footerEl && tabletOrTouch) {
+      var footerTop = footerEl.getBoundingClientRect().top;
+      if (footerTop <= 160) {
+        nav.classList.add('nav--at-footer');
+        document.documentElement.classList.add('has-footer-bg');
+      } else {
+        nav.classList.remove('nav--at-footer');
+        document.documentElement.classList.remove('has-footer-bg');
+      }
+    } else {
+      nav.classList.remove('nav--at-footer');
+      document.documentElement.classList.remove('has-footer-bg');
+    }
+
+    /* Tablet & Rotated iPad (>= 768px): hide top bar Book Consultation button
+       whenever an in-page consultation CTA or booking form is visible. */
+    if (window.innerWidth >= 768 && tabletOrTouch && inPageCtaTargets.length) {
+      var navBottom = nav.getBoundingClientRect().bottom || 68;
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      if (hasVisibleInPageCta(navBottom, vh)) {
+        nav.classList.add('nav--cta-hidden');
+      } else {
+        nav.classList.remove('nav--cta-hidden');
+      }
+    } else {
+      nav.classList.remove('nav--cta-hidden');
+    }
   }
 
   window.addEventListener('scroll', updateNavState, { passive: true });
+  window.addEventListener('resize', updateNavState, { passive: true });
   updateNavState();
 
   /* -------------------------------------------------------------------------
@@ -39,16 +102,33 @@
   -------------------------------------------------------------------------- */
 
   var ctaBar = document.querySelector('.mobile-cta-bar');
-  var heroSection = document.querySelector('.hero');
+  var heroSection = document.querySelector('.hero, .page-hero');
+  var finalCtaSection = document.querySelector('.final-cta');
+  var mainLastSection = document.querySelector('#main > section:last-of-type');
 
   if (ctaBar && heroSection) {
     var updateCtaBar = function () {
-      /* Reveal once the hero is mostly out of view. */
+      /* On mobile (<= 767px), reveal only after the hero/page-hero scrolls
+         out of view and hide once the closing CTA section (or footer) enters
+         the viewport so the bar stays strictly inside its useful middle zone. */
+      var isMobile = window.innerWidth <= 767;
       var heroBottom = heroSection.getBoundingClientRect().bottom;
-      if (heroBottom > 120) {
+      var pastHero = heroBottom <= 120;
+      var stopTarget = finalCtaSection || mainLastSection || footerEl;
+      var atBottomStop = isMobile && stopTarget
+        ? stopTarget.getBoundingClientRect().top <= window.innerHeight
+        : false;
+
+      var navBottom = nav ? (nav.getBoundingClientRect().bottom || 64) : 64;
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      var ctaInView = isMobile && hasVisibleInPageCta(navBottom, vh);
+
+      if (!pastHero || ctaInView || atBottomStop) {
         ctaBar.classList.add('mobile-cta-bar--hidden');
+        document.documentElement.classList.remove('has-mobile-cta-bar');
       } else {
         ctaBar.classList.remove('mobile-cta-bar--hidden');
+        document.documentElement.classList.add('has-mobile-cta-bar');
       }
     };
 
@@ -67,6 +147,7 @@
 
   function openMenu() {
     mobileMenu.classList.add('open');
+    if (nav) nav.classList.add('nav--menu-open');
     navToggle.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
     if (toggleLines.length === 3) {
@@ -79,6 +160,7 @@
 
   function closeMenu() {
     mobileMenu.classList.remove('open');
+    if (nav) nav.classList.remove('nav--menu-open');
     navToggle.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
     if (toggleLines.length === 3) {
@@ -90,18 +172,68 @@
   }
 
   if (navToggle && mobileMenu) {
-    navToggle.addEventListener('click', function () {
-      mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
+    if (!mobileMenu.querySelector('.nav__mobile-logo')) {
+      var drawerBrand = document.createElement('div');
+      drawerBrand.className = 'nav__mobile-brand';
+      var drawerLogoLink = document.createElement('a');
+      drawerLogoLink.className = 'nav__mobile-logo';
+      drawerLogoLink.href = 'index.html';
+      drawerLogoLink.setAttribute('aria-label', 'ANAVA Clinics — Home');
+      drawerLogoLink.addEventListener('click', closeMenu);
+      drawerBrand.appendChild(drawerLogoLink);
+      mobileMenu.insertBefore(drawerBrand, mobileMenu.firstChild);
+    }
+
+    var currentPage = window.location.pathname.split('/').pop() || 'index.html';
+    mobileMenu.querySelectorAll('.nav__mobile-link').forEach(function (link) {
+      var href = link.getAttribute('href') || '';
+      if (!href.startsWith('http') && href.split('#')[0] === currentPage) {
+        link.classList.add('nav__mobile-link--active');
+        link.setAttribute('aria-current', 'page');
+      }
+      link.addEventListener('click', closeMenu);
     });
 
-    mobileMenu.querySelectorAll('.nav__mobile-link').forEach(function (link) {
-      link.addEventListener('click', closeMenu);
+    navToggle.addEventListener('click', function () {
+      mobileMenu.classList.contains('open') ? closeMenu() : openMenu();
     });
 
     // Close on Escape key
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && mobileMenu.classList.contains('open')) closeMenu();
     });
+  }
+
+  /* -------------------------------------------------------------------------
+     Mobile Hero Cards Relocation (< 768px)
+     Moves .hero__cards below the fold into the start of #conditions on mobile
+     so the mobile hero keeps an open middle band, and restores them on 768px+.
+  -------------------------------------------------------------------------- */
+
+  var heroInner = document.querySelector('.hero__inner');
+  var heroCards = heroInner ? heroInner.querySelector('.hero__cards') : null;
+  var conditionsContainer = document.querySelector('#conditions .container');
+
+  if (heroInner && heroCards && conditionsContainer && window.matchMedia) {
+    var mobileHeroMq = window.matchMedia('(max-width: 767px)');
+
+    var syncHeroCardsPlacement = function (e) {
+      var isMobile = e ? e.matches : mobileHeroMq.matches;
+      if (isMobile) {
+        if (heroCards.parentElement !== conditionsContainer) {
+          conditionsContainer.insertBefore(heroCards, conditionsContainer.firstElementChild);
+        }
+      } else if (heroCards.parentElement !== heroInner) {
+        heroInner.appendChild(heroCards);
+      }
+    };
+
+    syncHeroCardsPlacement();
+    if (typeof mobileHeroMq.addEventListener === 'function') {
+      mobileHeroMq.addEventListener('change', syncHeroCardsPlacement);
+    } else if (typeof mobileHeroMq.addListener === 'function') {
+      mobileHeroMq.addListener(syncHeroCardsPlacement);
+    }
   }
 
   /* -------------------------------------------------------------------------
@@ -275,11 +407,11 @@
         var top;
 
         if (section && section !== target &&
-            section.getBoundingClientRect().height <= window.innerHeight - offset) {
+          section.getBoundingClientRect().height <= window.innerHeight - offset) {
           /* Section fits comfortably — show it from its heading down. */
           top = section.getBoundingClientRect().top + window.pageYOffset - offset;
         } else if (section && section !== target &&
-                   section.getBoundingClientRect().height <= window.innerHeight * 1.25) {
+          section.getBoundingClientRect().height <= window.innerHeight * 1.25) {
           /* Section is only slightly too tall. Centring it keeps the heading on
              screen, which matters more than pinning the card to the top. */
           var sr = section.getBoundingClientRect();
@@ -400,16 +532,16 @@
       }
 
       var firstName = contactForm.querySelector('#first-name');
-      var lastName  = contactForm.querySelector('#last-name');
-      var fullName  = (firstName ? firstName.value.trim() : '') + ' ' + (lastName ? lastName.value.trim() : '');
+      var lastName = contactForm.querySelector('#last-name');
+      var fullName = (firstName ? firstName.value.trim() : '') + ' ' + (lastName ? lastName.value.trim() : '');
 
       var templateParams = {
-        from_name : fullName.trim(),
+        from_name: fullName.trim(),
         from_email: emailField ? emailField.value.trim() : '',
-        phone     : (contactForm.querySelector('#phone')     || {}).value || 'Not provided',
-        condition : (contactForm.querySelector('#condition') || {}).value || 'Not specified',
-        location  : (contactForm.querySelector('#location')  || {}).value || 'Not specified',
-        message   : (contactForm.querySelector('#message')   || {}).value || 'No message provided'
+        phone: (contactForm.querySelector('#phone') || {}).value || 'Not provided',
+        condition: (contactForm.querySelector('#condition') || {}).value || 'Not specified',
+        location: (contactForm.querySelector('#location') || {}).value || 'Not specified',
+        message: (contactForm.querySelector('#message') || {}).value || 'No message provided'
       };
 
       emailjs.send('service_8ult84j', 'template_rf4848u', templateParams)
@@ -506,18 +638,18 @@
       }
     ];
 
-    var stepEl     = quiz.querySelector('[data-quiz-step]');
-    var resultEl   = quiz.querySelector('[data-quiz-result]');
-    var counterEl  = quiz.querySelector('[data-quiz-counter]');
+    var stepEl = quiz.querySelector('[data-quiz-step]');
+    var resultEl = quiz.querySelector('[data-quiz-result]');
+    var counterEl = quiz.querySelector('[data-quiz-counter]');
     var questionEl = quiz.querySelector('[data-quiz-question]');
-    var optionsEl  = quiz.querySelector('[data-quiz-options]');
+    var optionsEl = quiz.querySelector('[data-quiz-options]');
     var progressEl = quiz.querySelector('[data-quiz-progress]');
     var progressBar = quiz.querySelector('.quiz__progress');
-    var backBtn    = quiz.querySelector('[data-quiz-back]');
-    var dialog     = quiz.querySelector('.quiz__dialog');
-    var titleEl    = quiz.querySelector('[data-quiz-result-title]');
-    var bodyEl     = quiz.querySelector('[data-quiz-result-body]');
-    var summaryEl  = quiz.querySelector('[data-quiz-summary]');
+    var backBtn = quiz.querySelector('[data-quiz-back]');
+    var dialog = quiz.querySelector('.quiz__dialog');
+    var titleEl = quiz.querySelector('[data-quiz-result-title]');
+    var bodyEl = quiz.querySelector('[data-quiz-result-body]');
+    var summaryEl = quiz.querySelector('[data-quiz-summary]');
 
     var index = 0;
     var answers = [];

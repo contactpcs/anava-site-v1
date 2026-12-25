@@ -15,6 +15,10 @@
       "forms/**",
       "prompts/**",
       "qr/**",
+      "Signature Banners/**",
+      "Signature Banners.zip",
+      "*.csv",
+      "*.log",
       "*.md",
       "REVIEW_NOTES_*.md",
       "review-send/**"
@@ -70,6 +74,10 @@
         "destination": "/summit.html"
       },
       {
+        "source": "/signatures",
+        "destination": "/signatures.html"
+      },
+      {
         "source": "/delete-account",
         "destination": "/delete-account.html"
       },
@@ -83,6 +91,24 @@
       }
     ],
     "headers": [
+      {
+        "source": "/signatures{,.html}",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          }
+        ]
+      },
+      {
+        "source": "/assets/signatures/**",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
+          }
+        ]
+      },
       {
         "source": "/summit{,.html}",
         "headers": [
