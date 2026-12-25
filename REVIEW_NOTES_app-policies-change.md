@@ -6,46 +6,48 @@ renumbered and cross-referenced.
 
 ## Open items — need a decision before this branch is merged / goes live
 
-### 1. Ask ANAVA chat retention period — NOT PUBLISHED
-The brief said: *"Retention: please confirm the period with the tech team before writing
-one in. The database design says 12 months but no job deletes chats yet."*
+### 1. Ask ANAVA chat retention period — STILL NOT PUBLISHED
+Mohan Rao Appikatla's review (25 Dec 2026) set the period at **5 years**, not the 12 months
+in the original database design — but asked us to hold it until **Jashwant confirms the
+server deletion job is live**. As at 25 Dec 2026 that confirmation has not come, so nothing
+is published.
 
-No retention period for Ask ANAVA chat is currently stated on the site. Publishing
-"12 months" while nothing actually deletes chats would be a statement we cannot stand behind.
-
-**To publish once confirmed** — add to section 12 (`#retention`) in `privacy-policy.html`,
-in the `<ul>`:
+**To publish once Jashwant confirms** — add to section 12 (`#retention`) in
+`privacy-policy.html`, in the `<ul>`:
 
 ```html
-<li><strong>Ask ANAVA chat</strong> &mdash; retained for <strong>12 months</strong>, then deleted.</li>
+<li><strong>Ask ANAVA chat</strong> &mdash; retained for <strong>5 years</strong> from the date of each message, or until you delete your account, whichever is earlier, and then deleted.</li>
 ```
 
-### 2. "Chat is deleted with your account" — NOT PUBLISHED
-The brief said: *"Only publish this line once the tech team confirms the deletion job
-covers chat. Today it does not."*
+### 2. "Chat is deleted with your account" — STILL NOT PUBLISHED
+Same hold as item 1: Mohan asked for "your Ask ANAVA chat" to be added to the deleted list
+in section 13 and in the Delete page table, but only **once Jashwant confirms the deletion
+job is live**. Not published as at 25 Dec 2026.
 
-This line is **not** on either page. Note that section 13 of the Privacy Policy and the
-deletion page both say uploaded files, profile, sign-in and contact details are deleted —
-chat is deliberately not listed among them.
+Note that section 13 and the deletion page list profile, sign-in, contact details and
+uploaded files as deleted — chat is deliberately absent, so the pages do not overclaim.
 
-**To publish once confirmed** — in `delete-account.html`, section 4 table, first row,
-append to the "What happens" cell:
+**To publish once Jashwant confirms** — in `privacy-policy.html` section 13, change the
+"Deleted or anonymised" line to end `...uploaded files and your Ask ANAVA chat.`; and in
+`delete-account.html` section 4 table, first row, append to the "What happens" cell:
 
 ```
  This includes your Ask ANAVA chat history, which is deleted with your account.
 ```
 
-and add to section 13 of `privacy-policy.html` after the "Deleted or anonymised" line:
+**Also restore at the same time** — the closing sentence of section 5, which referenced
+these: `...under our control, and is governed by section 12 (retention) and section 13
+(account deletion).` Mohan asked for that reference to come out while the two lines are
+on hold, so section 5 currently ends at "under our control."
 
-```html
-<p>When your account is deleted, your Ask ANAVA chat is deleted with it.</p>
-```
+### 3. privacy@anavaclinics.com — CONFIRMED (closed)
+Mohan confirmed on 25 Dec 2026 that `privacy@anavaclinics.com` is a monitored mailbox.
+No further action; the pages route deletion requests there and describe it as monitored.
 
-### 3. privacy@anavaclinics.com must be monitored — CONFIRM BEFORE LAUNCH
-The brief asked us to confirm this. The pages now route **account deletion requests** to
-`privacy@anavaclinics.com`, and the deletion page states it is "a monitored mailbox".
-Google Play will test this address. Please confirm the mailbox exists, is monitored, and
-that someone is assigned to action deletion requests within the stated 90 days.
+### 4. Ask ANAVA availability in the web app — CONFIRMED (closed)
+Mohan asked us to restrict the wording to "the mobile app" unless availability in the web
+app was confirmed. Confirmed on 25 Dec 2026, so section 5 keeps "available in both the web
+app and the mobile app".
 
 ## Content decisions worth a second look
 
