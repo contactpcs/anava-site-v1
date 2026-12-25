@@ -18,7 +18,10 @@
       "Signature Banners/**",
       "Signature Banners.zip",
       "*.csv",
-      "*.log"
+      "*.log",
+      "*.md",
+      "REVIEW_NOTES_*.md",
+      "review-send/**"
     ],
     "redirects": [
       {
@@ -45,6 +48,16 @@
         "source": "/summit/",
         "destination": "/summit",
         "type": 301
+      },
+      {
+        "source": "/delete-account/",
+        "destination": "/delete-account",
+        "type": 301
+      },
+      {
+        "source": "/privacy-policy/",
+        "destination": "/privacy-policy",
+        "type": 301
       }
     ],
     "rewrites": [
@@ -63,6 +76,18 @@
       {
         "source": "/signatures",
         "destination": "/signatures.html"
+      },
+      {
+        "source": "/delete-account",
+        "destination": "/delete-account.html"
+      },
+      {
+        "source": "/privacy-policy",
+        "destination": "/privacy-policy.html"
+      },
+      {
+        "source": "/account-deletion",
+        "destination": "/delete-account.html"
       }
     ],
     "headers": [
